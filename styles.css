@@ -20,3 +20,115 @@
 }
 @media(max-width:360px){.gallery-track{--gallery-pad:13px}.product{grid-template-columns:32% minmax(0,1fr)}.product-info{padding:9px 8px}.product-top h3{font-size:18px}.product-top .price{font-size:14px}.last-call h2{font-size:26px}}
 @media(prefers-reduced-motion:reduce){.has-reveals .section-head.rv h2,.has-reveals h2.rv{clip-path:none!important}.gallery-dots button.active:before{transform:none}}
+
+
+/* V4 — premium icons, refined footer divider, no emoji */
+.btn-icon,.mini-arrow,.link-icon,.scroll-icon,.chev,.value-icon,.ingredient-mark,.divider-bread{display:inline-block;position:relative;flex:none}
+.btn-icon{width:18px;height:18px;border:1.2px solid currentColor;border-radius:999px;opacity:.85}
+.btn-icon:before{content:'';position:absolute;left:4px;right:7px;top:50%;height:1.4px;background:currentColor;transform:translateY(-50%)}
+.btn-icon:after{content:'';position:absolute;width:6px;height:6px;border-top:1.4px solid currentColor;border-left:1.4px solid currentColor;left:7px;top:5px;transform:rotate(-45deg)}
+
+.text-link,.underlink,.footer-details a{display:inline-flex;align-items:center;gap:8px}
+.link-icon{width:12px;height:12px}
+.link-icon:before{content:'';position:absolute;left:50%;top:2px;width:1.4px;height:8px;background:currentColor;transform:translateX(-50%)}
+.link-icon:after{content:'';position:absolute;left:50%;top:7px;width:5px;height:5px;border-left:1.4px solid currentColor;border-bottom:1.4px solid currentColor;transform:translateX(-50%) rotate(-45deg)}
+
+.mini-arrow{width:12px;height:12px}
+.mini-arrow:before{content:'';position:absolute;left:0;right:3px;top:50%;height:1.3px;background:currentColor;transform:translateY(-50%)}
+.mini-arrow:after{content:'';position:absolute;left:5px;top:3px;width:5px;height:5px;border-top:1.3px solid currentColor;border-left:1.3px solid currentColor;transform:rotate(-45deg)}
+.mini-arrow.external:before{left:1px;right:2px;top:9px;transform:none;width:8px;height:1.3px;background:currentColor;transform:rotate(-45deg);transform-origin:right center}
+.mini-arrow.external:after{left:6px;top:1px;transform:rotate(45deg);border-left:none;border-top:1.3px solid currentColor;border-right:1.3px solid currentColor;width:5px;height:5px}
+
+.scroll-cue{position:relative}
+.scroll-icon{width:10px;height:14px}
+.scroll-icon:before{content:'';position:absolute;left:50%;top:1px;width:1.3px;height:8px;background:currentColor;transform:translateX(-50%)}
+.scroll-icon:after{content:'';position:absolute;left:50%;top:6px;width:5px;height:5px;border-left:1.3px solid currentColor;border-bottom:1.3px solid currentColor;transform:translateX(-50%) rotate(-45deg)}
+
+.chev{width:11px;height:11px}
+.chev:before{content:'';position:absolute;inset:0;border-top:1.5px solid currentColor;border-left:1.5px solid currentColor}
+.chev.left:before{transform:translateX(1px) rotate(-45deg)}
+.chev.right:before{transform:translateX(-1px) rotate(135deg)}
+.gallery-controls button{color:var(--brown)}
+
+.value-icon,.ingredient-mark{width:30px;height:30px;color:#9c6b3f}
+.value-icon:before,.value-icon:after,.ingredient-mark:before,.ingredient-mark:after{content:'';position:absolute}
+.icon-wheat:before,.ingredient-mark:before{left:14px;top:4px;width:1.4px;height:22px;background:currentColor;border-radius:2px;transform:rotate(16deg)}
+.icon-wheat:after,.ingredient-mark:after{left:5px;top:6px;width:18px;height:18px;
+background:
+radial-gradient(circle at 4px 4px,currentColor 0 1.2px,transparent 1.4px),
+radial-gradient(circle at 9px 7px,currentColor 0 1.2px,transparent 1.4px),
+radial-gradient(circle at 14px 10px,currentColor 0 1.2px,transparent 1.4px),
+radial-gradient(circle at 7px 11px,currentColor 0 1.2px,transparent 1.4px),
+radial-gradient(circle at 12px 14px,currentColor 0 1.2px,transparent 1.4px),
+radial-gradient(circle at 16px 17px,currentColor 0 1.2px,transparent 1.4px);opacity:.95;transform:rotate(16deg)}
+.icon-clock:before{inset:3px;border:1.6px solid currentColor;border-radius:999px}
+.icon-clock:after{left:15px;top:8px;width:1.5px;height:9px;background:currentColor;box-shadow:-5px 5px 0 -0.2px currentColor;transform-origin:bottom center}
+.icon-home:before{left:4px;right:4px;bottom:5px;height:12px;border:1.5px solid currentColor;border-top:none;border-radius:2px}
+.icon-home:after{left:7px;top:5px;width:16px;height:16px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(-45deg)}
+
+.photo-label{background:#f8efe1ed;color:#4d321f;border:1px solid #d7c0a5;border-radius:20px;padding:5px 10px;letter-spacing:.02em}
+.illustration-note,.video-tag{display:none!important}
+.hero .btn,.nav-order,.order-bar .btn,.last-call .btn{gap:12px}
+.hero-actions .text-link,.underlink{font-weight:600}
+.values .value-icon{background:linear-gradient(180deg,#f9efdf,#f2e4cf);border:1px solid #d8c5ae;border-radius:999px;box-shadow:0 4px 10px rgba(77,50,31,.06)}
+.ingredient-mark{width:38px;height:38px;background:linear-gradient(180deg,#fbf0e0,#f1e3cf);border:1px solid #dcc7aa;border-radius:999px;box-shadow:0 6px 12px rgba(77,50,31,.06)}
+.ingredient-mark:before{left:19px;top:8px;height:20px}
+.ingredient-mark:after{left:9px;top:10px}
+
+.gallery-controls button{display:grid;place-items:center}
+.gallery-track figure{transition:border-color .35s,box-shadow .35s,transform .35s}
+.gallery-track figure.gallery-active{transform:translateY(-3px)}
+.gallery-track figcaption{min-height:22px}
+
+.footer-divider{display:flex;align-items:center;justify-content:center;gap:14px;padding:0 0 6px;background:#38281d}
+.divider-line{position:relative;display:block;flex:1;max-width:280px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,222,182,.15) 10%,rgba(255,232,201,.8) 50%,rgba(255,222,182,.15) 90%,transparent);overflow:hidden}
+.divider-line:after{content:'';position:absolute;inset:-2px -30%;background:linear-gradient(90deg,transparent 0,rgba(255,249,235,0) 20%,rgba(255,243,219,.8) 50%,rgba(255,249,235,0) 80%,transparent 100%);transform:translateX(-55%);animation:footerGlow 4.6s ease-in-out infinite}
+.divider-bread{width:54px;height:28px;border:1.4px solid rgba(248,232,205,.68);border-bottom-width:2px;border-radius:18px 18px 11px 11px/16px 16px 10px 10px;box-shadow:0 0 18px rgba(247,226,189,.08);background:linear-gradient(180deg,rgba(255,244,224,.06),rgba(255,214,170,.02))}
+.divider-bread:before{content:'';position:absolute;left:11px;top:8px;width:8px;height:10px;border-left:1.4px solid rgba(248,232,205,.72);border-radius:50%;transform:rotate(28deg)}
+.divider-bread:after{content:'';position:absolute;left:24px;top:6px;width:8px;height:12px;border-left:1.4px solid rgba(248,232,205,.72);border-radius:50%;transform:rotate(18deg)}
+@keyframes footerGlow{0%,100%{transform:translateX(-55%);opacity:.3}50%{transform:translateX(55%);opacity:1}}
+
+@media(max-width:700px){
+  .nav-order,.order-bar .btn,.last-call .btn{gap:8px}
+  .value-icon,.ingredient-mark{transform:scale(.92)}
+  .footer-divider{padding:2px 0 4px;gap:10px}
+  .divider-line{max-width:none}
+  .divider-bread{width:42px;height:22px}
+  .footer-base{padding-top:8px}
+}
+
+
+/* V5 — footer link bugfix + richer glow */
+.footer-details a{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;width:fit-content;align-self:start}
+.footer-details p{margin:0}
+.wa-link-icon{display:inline-block;position:relative;flex:none;width:15px;height:15px;color:currentColor;opacity:.95}
+/* Option used: elegant chat bubble outline */
+.wa-icon-bubble:before{content:'';position:absolute;inset:1px 1px 3px 1px;border:1.4px solid currentColor;border-radius:5px}
+.wa-icon-bubble:after{content:'';position:absolute;right:2px;bottom:0;width:6px;height:6px;border-right:1.4px solid currentColor;border-bottom:1.4px solid currentColor;border-bottom-right-radius:2px;transform:skewX(-18deg) rotate(18deg)}
+
+/* more premium footer divider */
+.footer-divider{padding:2px 0 8px;gap:16px;position:relative;overflow:hidden}
+.divider-line{height:1.2px;background:linear-gradient(90deg,transparent,rgba(255,223,185,.28) 12%,rgba(255,243,224,.98) 50%,rgba(255,223,185,.28) 88%,transparent);box-shadow:0 0 16px rgba(255,234,205,.18),0 0 36px rgba(255,221,172,.12)}
+.divider-line:before{content:'';position:absolute;inset:-8px 0;pointer-events:none;background:linear-gradient(90deg,transparent 0,rgba(255,241,220,.06) 20%,rgba(255,248,238,.22) 50%,rgba(255,241,220,.06) 80%,transparent 100%);filter:blur(5px)}
+.divider-line:after{content:'';position:absolute;top:-6px;bottom:-6px;left:-38%;width:42%;background:linear-gradient(90deg,rgba(255,251,245,0),rgba(255,245,230,.18) 20%,rgba(255,252,246,1) 50%,rgba(255,245,230,.18) 80%,rgba(255,251,245,0));filter:blur(2px);animation:footerGlowStrong 3.2s ease-in-out infinite}
+.divider-bread{width:58px;height:30px;border:1.4px solid rgba(249,234,210,.92);border-bottom-width:2px;box-shadow:0 0 15px rgba(255,231,198,.16),0 0 32px rgba(255,212,152,.1);background:linear-gradient(180deg,rgba(255,245,227,.1),rgba(255,214,170,.03))}
+.divider-bread:before{left:12px;top:8px;width:8px;height:11px;border-left:1.5px solid rgba(249,234,210,.92)}
+.divider-bread:after{left:25px;top:6px;width:8px;height:13px;border-left:1.5px solid rgba(249,234,210,.92)}
+@keyframes footerGlowStrong{0%{transform:translateX(-10%) scaleX(.8);opacity:.08}20%{opacity:.9}50%{transform:translateX(120%) scaleX(1);opacity:1}100%{transform:translateX(220%) scaleX(.8);opacity:.08}}
+
+@media(max-width:700px){
+  .footer-details a{font-size:12px;gap:7px}
+  .wa-link-icon{width:14px;height:14px}
+  .footer-divider{gap:12px;padding:2px 0 6px}
+  .divider-bread{width:44px;height:23px}
+}
+
+/* V6 — one animated gold ornament, exact vector WhatsApp icon */
+.footer-divider{display:block;width:min(100% - 34px,900px);margin-inline:auto;background:none;padding:0;overflow:visible;gap:0;box-shadow:none}
+.footer-ornament{display:block;width:100%;height:38px;overflow:visible}
+.footer-inner{border-top:0!important;padding-top:0}
+.footer-details a{display:inline-flex;align-items:center;justify-content:flex-start;gap:7px;width:fit-content;max-width:100%;white-space:normal;line-height:1.5;text-decoration:none}
+.footer-details a:hover{text-decoration:underline;text-underline-offset:3px}
+.wa-brand-icon{display:block;flex:0 0 17px;width:17px;height:17px;align-self:center;color:inherit;overflow:visible}
+@media(max-width:700px){.footer-divider{width:calc(100% - 34px)}.footer-base{padding-top:7px}.footer-inner{padding-top:0}.wa-brand-icon{width:15px;height:15px;flex-basis:15px}.footer-details a{font-size:12px;gap:6px}}
+@media(prefers-reduced-motion:reduce){.footer-ornament-shine{display:none}}

@@ -102,7 +102,7 @@
     });
 
     var name = document.getElementById('cust-name').value.trim();
-    var msg = ['שלום אור! אשמח להזמין מלחם ביכורים 🍞', '', 'פרטי ההזמנה:'];
+    var msg = ['שלום אור! אשמח להזמין מלחם ביכורים', '', 'פרטי ההזמנה:'];
     if (qty.seeded > 0) msg.push('כיכר מחמצת עם גרעינים × ' + qty.seeded);
     if (qty.plain > 0) msg.push('כיכר מחמצת בלי גרעינים × ' + qty.plain);
     if (qty.challah > 0) msg.push('חלת מחמצת × ' + qty.challah);
@@ -226,7 +226,7 @@
   document.querySelectorAll('[data-add]').forEach(function(btn){
     btn.addEventListener('click',function(){
       var plus = document.querySelector('.stepper[data-item="'+btn.dataset.add+'"] [data-d="1"]');
-      if (plus.disabled) {toast.textContent = 'עד 10 יחידות מסוג זה להזמנה';} else {plus.click();toast.textContent = 'נוסף לסל ✓';}
+      if (plus.disabled) {toast.textContent = 'עד 10 יחידות מסוג זה להזמנה';} else {plus.click();toast.textContent = 'נוסף לסל';}
       toast.classList.add('show');clearTimeout(timer);timer=setTimeout(function(){toast.classList.remove('show');},1800);
     });
   });
