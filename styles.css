@@ -132,3 +132,13 @@ radial-gradient(circle at 16px 17px,currentColor 0 1.2px,transparent 1.4px);opac
 .wa-brand-icon{display:block;flex:0 0 17px;width:17px;height:17px;align-self:center;color:inherit;overflow:visible}
 @media(max-width:700px){.footer-divider{width:calc(100% - 34px)}.footer-base{padding-top:7px}.footer-inner{padding-top:0}.wa-brand-icon{width:15px;height:15px;flex-basis:15px}.footer-details a{font-size:12px;gap:6px}}
 @media(prefers-reduced-motion:reduce){.footer-ornament-shine{display:none}}
+
+/* V8 — isolated, perfectly centered footer ornament; no SVG masks */
+.footer-divider{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);align-items:center;justify-content:stretch;column-gap:18px;min-height:38px;direction:ltr;isolation:isolate}
+.footer-loaf-mark{display:block;width:64px;height:36px;color:#e8c68c;justify-self:center;filter:drop-shadow(0 0 5px #dca65d70)}
+.footer-gold-line{display:block;position:relative;min-width:0;height:1.5px;border-radius:2px;background:linear-gradient(90deg,#9b713c35,#d3a566c9 30%,#e2bb80 50%,#d3a566c9 70%,#9b713c35);box-shadow:0 0 5px #dba56590,0 0 12px #e6b97950;overflow:visible}
+.footer-gold-line:after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,transparent 0%,transparent 33%,#ffdda850 43%,#fff3d2 48%,#fffdf4 50%,#fff3d2 52%,#ffdda850 57%,transparent 67%,transparent 100%);background-size:300% 100%;background-position:100% 0;filter:drop-shadow(0 0 3px #ffe3ab) drop-shadow(0 0 7px #e7b260);animation:bikurim-gold-sweep 2.8s linear infinite;pointer-events:none}
+.footer-gold-line:last-child:after{animation-delay:-1.4s}
+@keyframes bikurim-gold-sweep{0%{background-position:100% 0}100%{background-position:0% 0}}
+@media(max-width:700px){.footer-divider{grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr);column-gap:12px}.footer-loaf-mark{width:52px;height:30px}}
+@media(prefers-reduced-motion:reduce){.footer-gold-line:after{animation:none!important;background-position:50% 0}}
