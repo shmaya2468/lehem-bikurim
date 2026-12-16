@@ -102,16 +102,17 @@
     });
 
     var name = document.getElementById('cust-name').value.trim();
-    var msg = ['שלום אור! אשמח להזמין מלחם ביכורים', '', 'פרטי ההזמנה:'];
-    if (qty.seeded > 0) msg.push('כיכר מחמצת עם גרעינים × ' + qty.seeded);
-    if (qty.plain > 0) msg.push('כיכר מחמצת בלי גרעינים × ' + qty.plain);
-    if (qty.challah > 0) msg.push('חלת מחמצת × ' + qty.challah);
-    msg.push('', 'פירוט מחירים:');
+    var msg = ['🌾 *הזמנה חדשה | לחם ביכורים*', '', 'שלום אור, אשמח להזמין:', '', '━━━━━━━━━━━━━━━━', '*🛒 פרטי ההזמנה*', ''];
+    if (qty.seeded > 0) msg.push('🍞 כיכר מחמצת עם גרעינים × ' + qty.seeded);
+    if (qty.plain > 0) msg.push('🍞 כיכר מחמצת בלי גרעינים × ' + qty.plain);
+    if (qty.challah > 0) msg.push('🥖 חלת מחמצת × ' + qty.challah);
+    msg.push('', '━━━━━━━━━━━━━━━━', '*🧾 סיכום ההזמנה*', '');
     lines.forEach(function(l) { msg.push(l[0] + l[1] + ' ₪'); });
-    if (saved > 0) msg.push('חיסכון במבצעים: ' + saved + ' ₪');
-    if (day) msg.push('', 'יום איסוף מבוקש: ' + dayNames[day] + ', ' + dates[day]);
-    if (name) msg.push('שם: ' + name);
-    msg.push('סה״כ לתשלום באיסוף: ' + total + ' ₪', '', 'ממתין/ה לאישור שההזמנה התקבלה. תודה!');
+    if (saved > 0) msg.push('', 'מחיר לפני מבצעים: ' + original + ' ₪', '🎁 חיסכון במבצעים: ' + saved + ' ₪');
+    msg.push('', '*סה״כ לתשלום באיסוף: ' + total + ' ₪*', '', '━━━━━━━━━━━━━━━━', '*פרטי האיסוף*', '');
+    if (name) msg.push('👤 שם: ' + name);
+    if (day) msg.push('📅 יום איסוף: ' + dayNames[day] + ', ' + dates[day]);
+    msg.push('📍 איסוף עצמי – פתח תקווה', 'תשלום בביט או במזומן באיסוף', '', 'אשמח לקבל אישור להזמנה.', 'תודה רבה! 🤎');
     summaryDate.textContent = day ? dayNames[day] + ', ' + dates[day] + ' · בכפוף לאישור' : '';
     waLink.hidden = !day;
     pending.hidden = !!day;
