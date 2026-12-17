@@ -329,3 +329,8 @@ radial-gradient(circle at 16px 17px,currentColor 0 1.2px,transparent 1.4px);opac
 }
 @media(max-width:360px){.journey-visual{height:calc(56.25vw - 16px);min-height:calc(56.25vw - 16px)}}
 @media(prefers-reduced-motion:reduce){.journey-run.journey-ready .journey-panel{position:relative!important;top:auto!important}.journey-run.journey-ready:after{display:none!important}}
+
+/* V16: mobile-only breathing room for the five-chapter scroll sequence. */
+@media(max-width:700px) and (orientation:portrait) and (prefers-reduced-motion:no-preference){
+ .journey-run.journey-ready:not(.journey-short):after{height:clamp(1000px,155vh,1450px);height:clamp(1000px,155svh,1450px)}
+}
