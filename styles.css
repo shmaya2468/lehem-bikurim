@@ -334,3 +334,63 @@ radial-gradient(circle at 16px 17px,currentColor 0 1.2px,transparent 1.4px);opac
 @media(max-width:700px) and (orientation:portrait) and (prefers-reduced-motion:no-preference){
  .journey-run.journey-ready:not(.journey-short):after{height:clamp(1000px,155vh,1450px);height:clamp(1000px,155svh,1450px)}
 }
+
+/* V17: pin the whole story, not just the photograph. The runway is always
+   covered by the scene; at release its bottom meets the footer. */
+.bread-journey{padding-bottom:0}
+.journey-content{width:100%;min-width:0;display:flex;flex-direction:column;align-items:stretch;padding-block:12px 16px}
+.journey-content .journey-heading{width:100%;margin-inline:auto}
+.journey-content .journey-signoff{width:100%;margin-inline:auto}
+.journey-scene{position:relative;display:flex;flex-direction:column;justify-content:center;width:100%;min-width:0}
+.journey-run.journey-ready:not(.journey-short) .journey-scene{position:sticky;top:var(--journey-top,112px);min-height:var(--journey-room,600px)}
+.journey-run.journey-ready:not(.journey-short) .journey-panel{position:relative;top:auto}
+.journey-run.journey-ready:not(.journey-short):after{height:var(--journey-travel,560px)}
+.journey-run.journey-ready.journey-short .journey-scene{position:relative;top:auto;min-height:0}
+@media(max-width:700px){
+ .bread-journey{padding-top:28px}
+ .journey-content{padding-block:8px 12px}
+ .journey-content .journey-heading{margin-bottom:14px}
+ .journey-content .journey-signoff{margin-top:14px}
+ .journey-content .journey-copy>p#journey-stage-text{min-height:3.1em}
+}
+@media(max-width:360px){.journey-content .journey-copy>p#journey-stage-text{min-height:4.65em}}
+@media(max-width:700px) and (max-height:740px){
+ .journey-content .journey-heading h2{font-size:clamp(27px,7.5vw,34px)}
+ .journey-content .journey-heading .kicker{margin-bottom:6px}
+ .journey-content .journey-heading>p:last-child{margin-top:5px}
+ .journey-content .journey-heading{margin-bottom:10px}
+ .journey-content .journey-signoff{margin-top:10px}
+ .journey-content .journey-copy{padding:9px 12px 10px}
+ .journey-content .journey-copy h3{font-size:25px}
+ .journey-content .journey-eyebrow{margin-top:4px}
+}
+@media(prefers-reduced-motion:reduce){.journey-run.journey-ready .journey-scene{position:relative!important;top:auto!important;min-height:0!important}}
+
+/* V18: fit the whole pinned scene to the available height. */
+.journey-run.journey-ready:not(.journey-short):after{display:block;height:var(--journey-travel,1000px)}
+.journey-run.journey-compact .journey-content{padding-block:6px 8px}
+.journey-run.journey-compact .journey-heading{margin-bottom:8px}
+.journey-run.journey-compact .journey-heading .kicker{font-size:10px;margin-bottom:4px}
+.journey-run.journey-compact .journey-heading h2{font-size:clamp(24px,6.4vw,36px);line-height:1.12}
+.journey-run.journey-compact .journey-heading>p:last-child{font-size:12px;line-height:1.4;margin-top:4px}
+.journey-run.journey-compact .journey-copy{padding:8px 12px}
+.journey-run.journey-compact .journey-index{font-size:10px;padding-bottom:2px}
+.journey-run.journey-compact .journey-eyebrow{font-size:10px;margin:3px 0 2px}
+.journey-run.journey-compact .journey-copy h3{font-size:clamp(22px,5.8vw,30px);min-height:1.15em}
+.journey-run.journey-compact .journey-copy>p#journey-stage-text{font-size:12px;line-height:1.45;min-height:2.9em;margin:4px 0 7px}
+.journey-run.journey-compact .journey-chapters{margin-top:3px;font-size:9px}
+.journey-run.journey-compact .journey-instruction{margin-top:4px;font-size:10px}
+.journey-run.journey-compact .journey-signoff{margin-top:6px}
+.journey-run.journey-compact .journey-signoff p{font-size:15px}
+.journey-run.journey-compact .journey-visual{height:var(--journey-image-height,180px);min-height:0;aspect-ratio:auto;align-self:stretch}
+.journey-run.journey-compact .journey-panel{max-width:var(--journey-card-width,100%);margin-inline:auto;width:100%}
+@media(min-width:701px){.journey-run.journey-compact .journey-copy>p#journey-stage-text{min-height:4.35em}}
+@media(prefers-reduced-motion:reduce){.journey-run.journey-ready:after{display:none!important}}
+
+@media(max-width:700px){
+ .journey-run.journey-side .journey-panel{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);grid-template-areas:"copy visual"}
+ .journey-run.journey-side .journey-copy>p#journey-stage-text{min-height:5.8em}
+ .journey-run.journey-side .journey-copy h3{font-size:22px}
+ .journey-run.journey-side .journey-instruction{font-size:9px}
+ .journey-run.journey-side .journey-visual{height:auto;min-height:var(--journey-image-height,160px)}
+}

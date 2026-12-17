@@ -287,32 +287,77 @@
  'use strict';
  var run=document.getElementById('journey-run'),panel=document.getElementById('journey-panel'),canvas=document.getElementById('journey-canvas');
  if(!run||!panel||!canvas)return;
+ var scene=document.getElementById('journey-scene'),content=document.getElementById('journey-content');if(!scene||!content)return;
  var title=document.getElementById('journey-stage-title'),text=document.getElementById('journey-stage-text'),index=document.getElementById('journey-index'),bar=run.querySelector('.journey-progress i');
  var ctx=null;try{ctx=canvas.getContext('2d',{alpha:true});}catch(e){}
  var visual=run.querySelector('.journey-visual'),fallback=visual.querySelector('.journey-fallback'),reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
  var stages=[['מתחילים בפשטות.','קמח, מים ומחמצת. הדברים הקטנים הם אלה שעושים את ההבדל.'],['נותנים לבצק זמן.','התסיסה האיטית נותנת לבצק להתפתח בקצב שלו.'],['מכינים לאפייה.','חריצה מדויקת, סבלנות ותשומת לב לכל כיכר.'],['כיכר עם אופי.','הקרום מזהיב, הקמח מתפזר וניחוח של לחם טרי ממלא את המטבח.'],['מכאן אליכם.','מהמטבח של אור, ישר לרגעים הטובים סביב השולחן.']];
  var stage=-1,frames=[],loaded=false,started=false,raf=0,target=0,position=0,lastDraw=-1,visible=false,tickTime=0;
  function stageAt(i){if(stage===i)return;stage=i;title.textContent=stages[i][0];text.textContent=stages[i][1];index.textContent='0'+(i+1)+' / 05';}
- function staticState(){lastDraw=-1;run.classList.remove('journey-ready','journey-short');stageAt(4);bar.style.transform='scaleX(1)';frames.forEach(function(im){im.style.opacity='0';});fallback.style.opacity='1';if(ctx)ctx.clearRect(0,0,canvas.width,canvas.height);}
+ function staticState(){lastDraw=-1;run.classList.remove('journey-ready','journey-short','journey-compact','journey-side');stageAt(4);bar.style.transform='scaleX(1)';frames.forEach(function(im){im.style.opacity='0';});fallback.style.opacity='1';if(ctx)ctx.clearRect(0,0,canvas.width,canvas.height);}
  if(reduce.matches||!('IntersectionObserver' in window)){staticState();return;}
  var frameURLs=window.__bikurimJourneyFrames||Array.from({length:5},function(_,i){return 'photos/journey/stage-'+String(i+1).padStart(2,'0')+'.webp';});
  function load(){if(started)return;started=true;Promise.all(frameURLs.map(function(url){return new Promise(function(resolve,reject){var im=new Image();im.className='journey-frame';im.alt='';im.setAttribute('aria-hidden','true');im.decoding='async';im.style.opacity='0';im.onload=function(){resolve(im);};im.onerror=reject;im.src=url;});})).then(function(images){frames=images;frames.forEach(function(im){visual.insertBefore(im,canvas);});loaded=true;if(reduce.matches){staticState();return;}run.classList.add('journey-ready');update(true);}).catch(staticState);}
- function mobileJourney(){return window.matchMedia('(max-width:700px) and (orientation:portrait)').matches;}
+ function mobileJourney(){return window.matchMedia('(max-width:700px)').matches;}
  function clamp(v){return Math.max(0,Math.min(1,v));}function ease(v){v=clamp(v);return v*v*(3-2*v);}
- function measure(){var header=document.querySelector('.site-header');var top=(header?header.getBoundingClientRect().height:75)+12;run.style.setProperty('--journey-top',top+'px');return top;}
+ function measure(){
+  var header=document.querySelector('.site-header'),orderBar=document.getElementById('order-bar');
+  var top=(header?header.getBoundingClientRect().height:75)+8;
+  var vh=Math.min(document.documentElement.clientHeight||window.innerHeight,window.visualViewport?window.visualViewport.height:window.innerHeight);
+  var bottom=mobileJourney()&&orderBar&&!orderBar.hidden?orderBar.getBoundingClientRect().height:0;
+  var room=Math.max(0,Math.floor(vh-top-bottom));
+  var travel=mobileJourney()?Math.max(1000,Math.min(1450,Math.round(vh*1.55))):Math.max(850,Math.min(1250,Math.round(vh*1.15)));
+  [['--journey-top',top],['--journey-room',room],['--journey-travel',travel]].forEach(function(kv){var value=kv[1]+'px';if(run.style.getPropertyValue(kv[0])!==value)run.style.setProperty(kv[0],value);});
+  return {top:top,vh:vh,room:room};
+ }
+ var fitKey='',fitShort=false;
+ function fit(m){
+  var key=run.clientWidth+'|'+m.room;
+  if(key===fitKey)return fitShort;
+  fitKey=key;
+  run.classList.remove('journey-compact','journey-side');
+  run.style.removeProperty('--journey-card-width');run.style.removeProperty('--journey-image-height');
+  // Measure every chapter before enabling sticky, so long text cannot release the pin.
+  var oldTitle=title.textContent,oldText=text.textContent;
+  function worstHeight(){var max=0;stages.forEach(function(st){title.textContent=st[0];text.textContent=st[1];max=Math.max(max,content.offsetHeight);});return max;}
+  var height=worstHeight();
+  if(height>m.room-4){
+   run.classList.add('journey-compact');
+   var narrow=mobileJourney(),naturalW=run.clientWidth;
+   if(narrow&&naturalW>=440&&m.room<500){run.classList.add('journey-side');narrow=false;}
+   var imageH=narrow?Math.min(280,Math.round(naturalW*941/1672)):Math.round(naturalW*.655*941/1672);
+   imageH=Math.max(100,Math.min(imageH,m.room-130));
+   for(var j=0;j<5;j++){
+    var cardW=Math.min(naturalW,Math.round(imageH*1672/941/(narrow?1:.655)));
+    if(narrow)cardW=Math.max(Math.min(naturalW,250),cardW);
+    else cardW=Math.max(Math.min(naturalW,520),cardW);
+    run.style.setProperty('--journey-card-width',cardW+'px');
+    run.style.setProperty('--journey-image-height',imageH+'px');
+    height=worstHeight();
+    if(height<=m.room-4)break;
+    var next=Math.max(86,imageH-(height-m.room)-8);
+    if(next===imageH)break;imageH=next;
+   }
+  }
+  title.textContent=oldTitle;text.textContent=oldText;
+  fitShort=height>m.room+2;
+  if(fitShort){run.classList.remove('journey-compact','journey-side');run.style.removeProperty('--journey-card-width');run.style.removeProperty('--journey-image-height');}
+  run.classList.toggle('journey-short',fitShort);
+  return fitShort;
+ }
  function update(immediate){if(!loaded||reduce.matches)return;
-  var top=measure(),vh=document.documentElement.clientHeight||window.innerHeight;
-  // Safari's dynamic toolbar and tall desktop displays can shorten the usable scroll range.
-  // Reserve the final portion for the packaged loaf, before the sticky panel releases.
-  var short=vh<top+panel.offsetHeight+24;run.classList.toggle('journey-short',short);
-  var r=run.getBoundingClientRect(),travel=run.offsetHeight-panel.offsetHeight;
-  var maxScroll=Math.max(0,document.documentElement.scrollHeight-vh),startY=window.scrollY+r.top-top;
+  var m=measure(),top=m.top,vh=m.vh;
+  var short=fit(m);
+  var r=run.getBoundingClientRect(),travel=run.offsetHeight-scene.offsetHeight;
+  var maxScroll=Math.max(0,document.documentElement.scrollHeight-(document.documentElement.clientHeight||window.innerHeight)),startY=window.scrollY+r.top-top;
   var available=Math.max(0,maxScroll-startY),usable=Math.min(travel,available);
+  var released=!short&&travel>0&&top-r.top>=travel-2;
   if(!short&&travel>10&&usable>10){var hold=mobileJourney()?Math.min(300,usable*.23):Math.min(120,usable*.20);target=clamp((top-r.top)/Math.max(1,usable-hold));}
   else{var enter=vh*.85,end=Math.min(top,enter-40);var start=window.scrollY+r.top-enter;var span=Math.max(1,Math.min(enter-end,maxScroll-start));target=clamp((window.scrollY-start)/span);}
   if(maxScroll-window.scrollY<=3&&r.top<vh)target=1;
+  if(released)target=1;
   if(ctx){var desired=Math.min(1672,Math.max(640,Math.round(canvas.clientWidth*Math.min(window.devicePixelRatio||1,2))));if(window.innerWidth<=700)desired=Math.min(1000,desired);if(canvas.width!==desired){canvas.width=desired;canvas.height=Math.round(desired*941/1672);lastDraw=-1;}}
-  var panelRect=panel.getBoundingClientRect();var slow=mobileJourney()&&!short&&panelRect.bottom>top&&panelRect.top<vh;
+  var sceneRect=scene.getBoundingClientRect();var slow=mobileJourney()&&!short&&!released&&sceneRect.bottom>top&&sceneRect.top<vh;
   if(immediate||(!slow&&target===1)){position=target;draw(position);}if(!raf&&position!==target){tickTime=performance.now();raf=requestAnimationFrame(tick);}}
  // A repeatable distribution of flour motes; the baked source image also contains real-looking flour.
  var seed=42;function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
@@ -332,5 +377,6 @@
  function tick(now){raf=0;if(!loaded||reduce.matches)return;var dt=Math.max(1,now-tickTime);tickTime=now;var delta=target-position;var mobile=mobileJourney()&&!run.classList.contains('journey-short');var step=delta*(1-Math.exp(-dt/(mobile?170:95)));if(mobile){var limit=.00105*Math.min(dt,50);step=Math.max(-limit,Math.min(limit,step));}position=Math.abs(delta)<.002?target:position+step;draw(position);if(position!==target)raf=requestAnimationFrame(tick);}
  new IntersectionObserver(function(es){visible=es[0].isIntersecting;if(visible){load();update(false);}}, {rootMargin:'600px 0px'}).observe(run);
  window.addEventListener('scroll',function(){if(visible||loaded)update(false);},{passive:true});window.addEventListener('resize',function(){if(loaded)update(!mobileJourney());},{passive:true});if(window.visualViewport)window.visualViewport.addEventListener('resize',function(){if(loaded)update(!mobileJourney());},{passive:true});
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fitKey='';if(loaded)update(false);});
  if(reduce.addEventListener)reduce.addEventListener('change',function(){if(reduce.matches){if(raf)cancelAnimationFrame(raf);raf=0;staticState();}else{load();if(loaded){run.classList.add('journey-ready');update(true);}}});
 })();
