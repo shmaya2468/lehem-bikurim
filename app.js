@@ -172,7 +172,8 @@
     ['יש משלוחים?', 'כרגע איסוף עצמי בלבד.'],
     ['איך משלמים?', 'בביט או במזומן בעת האיסוף. אין תשלום דרך הדף.'],
     ['מה לגבי גלוטן ואלרגנים?', 'כוסמין הוא זן עתיק של חיטה, והלחם מכיל גלוטן, הוא אינו מתאים לחולי צליאק. הכיכר עם הגרעינים מכילה שומשום, וכל האפייה נעשית באותו מטבח ביתי, אז אי אפשר להבטיח אפס מגע עם אלרגנים. רגישים למשהו? כדאי לשאול בוואטסאפ לפני ההזמנה.'],
-    ['מה יש בכיכר?', 'לפי האופה: קמח כוסמין 80%, מים, מלח ומחמצת, בלי חומרים משמרים. בגרסת הגרעינים מתווספים גרעיני חמנייה, דלעת ושומשום. לגבי הרכיבים המלאים של החלה, ניתן לברר בוואטסאפ לפני ההזמנה.'],
+    ['מה יש בכיכר?', 'כיכרות המחמצת שלנו עשויות מקמח כוסמין 80%, מים, מלח ומחמצת, ללא חומרים משמרים. בגרסת הגרעינים אנו מוסיפים גרעיני חמנייה, דלעת ושומשום. לגבי הרכיבים המלאים של החלה, ניתן לברר בוואטסאפ לפני ההזמנה.'],
+    ['מה לגבי הכשרות והכשרי חומרי הגלם?', 'בלחם ביכורים ההקפדה מתחילה כבר בבחירת חומרי הגלם. אנו בוחרים בקפידה קמחים, גרעינים ושאר חומרי גלם בעלי הכשרים מהודרים, ומקפידים על כשרות המטבח, התנור וכלי העבודה בכל שלב. הכנת הבצק והאפייה נעשות באופן אישי על ידי אור. לפרטים מדויקים על ההכשרים ואופן ההכנה, ניתן לפנות אלינו בוואטסאפ. המידע מתאר את ההקפדה בפועל ואינו מהווה הצגת תעודת הכשר או השגחה רשמית על העסק.'],
     ['כמה זמן הלחם נשאר טרי?', 'בלי חומרים משמרים הכי טעים ביום האפייה וביום שאחריו. שומרים בשקית סגורה בטמפרטורת החדר, ומה שנשאר אפשר לפרוס ולהקפיא, פרוסה קפואה מתחדשת מצוין בטוסטר.'],
     ['מי אופה פה?', 'אור, במטבח הביתי בפתח תקווה. כל אפייה נעשית בסדרות קטנות לפי ההזמנות שהתקבלו.']
   ];
@@ -180,6 +181,7 @@
   FAQ.forEach(function (pair) {
     var item = document.createElement('div');
     item.className = 'faq-item rv';
+    if (pair[0] === 'מה לגבי הכשרות והכשרי חומרי הגלם?') item.id = 'kashrut-faq';
     var q = document.createElement('button');
     q.type = 'button';
     q.className = 'faq-q';
@@ -254,21 +256,61 @@
   document.getElementById('gallery-next').addEventListener('click',function(){goTo(active+1);});
   track.addEventListener('keydown',function(e){if(e.target!==track)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();goTo(active+(e.key==='ArrowLeft'?1:-1));}});
   var galleryRAF=0;track.addEventListener('scroll',function(){if(!galleryRAF)galleryRAF=requestAnimationFrame(function(){galleryRAF=0;galleryUpdate();});},{passive:true});galleryUpdate();
+  /* Both gallery videos: only play while mostly visible. */
   if('IntersectionObserver' in window){
-    var v=track.querySelector('video'), reelVisible=false;
-    function updateReel(visible){
-      if(visible===reelVisible)return;
-      reelVisible=visible;
-      if(!visible){v.pause();return;}
-      if(!reduce&&!document.hidden){v.play().catch(function(){});}
-    }
-    new IntersectionObserver(function(es){updateReel(es[0].isIntersecting&&es[0].intersectionRatio>=.7);},{threshold:[0,.7]}).observe(v);
-    document.addEventListener('visibilitychange',function(){if(document.hidden)v.pause();});
+    var galleryVideos=Array.from(track.querySelectorAll('video'));
+    var visibleVideos=new Set();
+    var videoObserver=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        var v=e.target, visible=e.isIntersecting&&e.intersectionRatio>=.7;
+        if(visible){visibleVideos.add(v); if(!reduce&&!document.hidden)v.play().catch(function(){});}
+        else{visibleVideos.delete(v);v.pause();}
+      });
+    },{threshold:[0,.7]});
+    galleryVideos.forEach(function(v){videoObserver.observe(v);});
+    document.addEventListener('visibilitychange',function(){
+      galleryVideos.forEach(function(v){if(document.hidden)v.pause();else if(!reduce&&visibleVideos.has(v))v.play().catch(function(){});});
+    });
   }
+  var kosherLink=document.querySelector('.kashrut-link');
+  if(kosherLink)kosherLink.addEventListener('click',function(){var q=document.querySelector('#kashrut-faq .faq-q');if(q&&q.getAttribute('aria-expanded')!=='true')q.click();});
   function refreshDates(){var old=day?dates[day]:null;loadDates();if(day&&dates[day]!==old){day='';document.querySelectorAll('.day').forEach(function(b){b.classList.remove('is-on');b.setAttribute('aria-pressed','false');});}render();}
   setInterval(refreshDates,60000);window.addEventListener('focus',refreshDates);
   waLink.addEventListener('click',function(e){var previous=day?dates[day]:null;refreshDates();if(!day||dates[day]!==previous){e.preventDefault();document.querySelector('.day').focus();}});
   var progress=document.querySelector('.progress');function onScroll(){var max=document.documentElement.scrollHeight-window.innerHeight;progress.style.width=(max>0?window.scrollY/max*100:0)+'%';}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',function(){onScroll();updateBar();galleryUpdate();});onScroll();
   document.getElementById('year').textContent=new Date().getFullYear();
   render();
+})();
+
+/* V12 — native-resolution cinematic sequence, five chapters with flour motion. */
+(function(){
+ 'use strict';
+ var run=document.getElementById('journey-run'),panel=document.getElementById('journey-panel'),canvas=document.getElementById('journey-canvas');
+ if(!run||!panel||!canvas)return;
+ var title=document.getElementById('journey-stage-title'),text=document.getElementById('journey-stage-text'),index=document.getElementById('journey-index'),bar=run.querySelector('.journey-progress i');
+ var ctx=canvas.getContext('2d',{alpha:false}),reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
+ var stages=[['מתחילים בפשטות.','קמח, מים ומחמצת. הדברים הקטנים הם אלה שעושים את ההבדל.'],['נותנים לבצק זמן.','התסיסה האיטית נותנת לבצק להתפתח בקצב שלו.'],['מכינים לאפייה.','חריצה מדויקת, סבלנות ותשומת לב לכל כיכר.'],['כיכר עם אופי.','הקרום מזהיב, הקמח מתפזר וניחוח של לחם טרי ממלא את המטבח.'],['מכאן אליכם.','מהמטבח של אור, ישר לרגעים הטובים סביב השולחן.']];
+ var stage=-1,frames=[],loaded=false,started=false,raf=0,target=0,position=0,lastDraw=-1,visible=false,tickTime=0;
+ function stageAt(i){if(stage===i)return;stage=i;title.textContent=stages[i][0];text.textContent=stages[i][1];index.textContent='0'+(i+1)+' / 05';}
+ function staticState(){run.classList.remove('journey-ready');stageAt(4);bar.style.transform='scaleX(1)';}
+ if(!ctx||reduce.matches||!('IntersectionObserver' in window)){staticState();return;}
+ var frameURLs=window.__bikurimJourneyFrames||Array.from({length:5},function(_,i){return 'photos/journey/stage-'+String(i+1).padStart(2,'0')+'.webp';});
+ function load(){if(started)return;started=true;Promise.all(frameURLs.map(function(url){return new Promise(function(resolve,reject){var im=new Image();im.decoding='async';im.onload=function(){resolve(im);};im.onerror=reject;im.src=url;});})).then(function(images){frames=images;loaded=true;if(reduce.matches){staticState();return;}run.classList.add('journey-ready');update(true);}).catch(staticState);}
+ function clamp(v){return Math.max(0,Math.min(1,v));}function ease(v){v=clamp(v);return v*v*(3-2*v);}
+ function measure(){var header=document.querySelector('.site-header');var top=(header?header.getBoundingClientRect().height:75)+12;run.style.setProperty('--journey-top',top+'px');return top;}
+ function update(immediate){if(!loaded||reduce.matches)return;var desired=Math.min(1672,Math.max(640,Math.round(canvas.clientWidth*Math.min(window.devicePixelRatio||1,2))));if(window.innerWidth<=700)desired=Math.min(1000,desired);if(canvas.width!==desired){canvas.width=desired;canvas.height=Math.round(desired*941/1672);lastDraw=-1;}var top=measure(),r=run.getBoundingClientRect(),travel=run.offsetHeight-panel.offsetHeight;var sticky=window.innerHeight>610&&travel>10;target=sticky?clamp((top-r.top)/travel):clamp((window.innerHeight*.84-r.top)/(Math.max(panel.offsetHeight,200)+window.innerHeight*.12));if(immediate){position=target;draw(position);}if(!raf){tickTime=performance.now();raf=requestAnimationFrame(tick);}}
+ // A repeatable distribution of flour motes; the baked source image also contains real-looking flour.
+ var seed=42;function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
+ var dust=Array.from({length:230},function(){return {x:rand(),y:rand(),v:rand(),r:rand(),a:rand(),side:rand()>.5?1:-1};});
+ function imageAt(i,alpha,p){var W=canvas.width,H=canvas.height,zoom=1+0.022*Math.sin(Math.PI*clamp(p));var w=W*zoom,h=H*zoom;ctx.globalAlpha=alpha;ctx.drawImage(frames[i],(W-w)/2,(H-h)*.78,w,h);}
+ function flour(p){var t=clamp((p-.58)/.23);if(p<.58||p>.81)return;var fade=Math.sin(Math.PI*t);var W=canvas.width,H=canvas.height;ctx.save();ctx.globalCompositeOperation='screen';
+  for(var i=0;i<dust.length;i++){var d=dust[i],spread=(.08+d.x*.34)*W,dx=d.side*spread*(.28+t*.72),dy=(.10+d.y*.32)*H*Math.sin(Math.PI*t*.9),x=W*.5+dx,y=H*.78-dy+(t*t)*H*.11+d.v*H*.035;ctx.globalAlpha=fade*(.10+d.a*.36);ctx.fillStyle=i%5===0?'#f2cf94':'#fff3d7';ctx.beginPath();ctx.ellipse(x,y,(.55+d.r*2.05)*W/1672,(.35+d.r*1.15)*W/1672,d.v*Math.PI,0,Math.PI*2);ctx.fill();}
+  ctx.restore();
+ }
+ function draw(p){if(Math.abs(p-lastDraw)<.0005)return;lastDraw=p;var W=canvas.width,H=canvas.height;ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  var bounds=[.18,.38,.57,.81],i=0;while(i<4&&p>bounds[i]+.042)i++;var mix=i<4?ease((p-(bounds[i]-.042))/.084):0;imageAt(i,1,p);if(mix>0&&i<4)imageAt(i+1,mix,p);ctx.globalAlpha=1;flour(p);stageAt(i<4&&mix>=.5?i+1:i);bar.style.transform='scaleX('+p+')';}
+ function tick(now){raf=0;if(!loaded||reduce.matches)return;var dt=Math.max(1,now-tickTime);tickTime=now;var delta=target-position;position=Math.abs(delta)<.002?target:position+delta*(1-Math.exp(-dt/95));draw(position);if(position!==target)raf=requestAnimationFrame(tick);}
+ new IntersectionObserver(function(es){visible=es[0].isIntersecting;if(visible){load();update(false);}}, {rootMargin:'600px 0px'}).observe(run);
+ window.addEventListener('scroll',function(){if(visible)update(false);},{passive:true});window.addEventListener('resize',function(){if(loaded)update(true);},{passive:true});
+ if(reduce.addEventListener)reduce.addEventListener('change',function(){if(reduce.matches){if(raf)cancelAnimationFrame(raf);raf=0;staticState();}else{load();if(loaded){run.classList.add('journey-ready');update(true);}}});
 })();
