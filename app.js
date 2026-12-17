@@ -288,29 +288,47 @@
  var run=document.getElementById('journey-run'),panel=document.getElementById('journey-panel'),canvas=document.getElementById('journey-canvas');
  if(!run||!panel||!canvas)return;
  var title=document.getElementById('journey-stage-title'),text=document.getElementById('journey-stage-text'),index=document.getElementById('journey-index'),bar=run.querySelector('.journey-progress i');
- var ctx=canvas.getContext('2d',{alpha:false}),reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
+ var ctx=null;try{ctx=canvas.getContext('2d',{alpha:true});}catch(e){}
+ var visual=run.querySelector('.journey-visual'),fallback=visual.querySelector('.journey-fallback'),reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
  var stages=[['מתחילים בפשטות.','קמח, מים ומחמצת. הדברים הקטנים הם אלה שעושים את ההבדל.'],['נותנים לבצק זמן.','התסיסה האיטית נותנת לבצק להתפתח בקצב שלו.'],['מכינים לאפייה.','חריצה מדויקת, סבלנות ותשומת לב לכל כיכר.'],['כיכר עם אופי.','הקרום מזהיב, הקמח מתפזר וניחוח של לחם טרי ממלא את המטבח.'],['מכאן אליכם.','מהמטבח של אור, ישר לרגעים הטובים סביב השולחן.']];
  var stage=-1,frames=[],loaded=false,started=false,raf=0,target=0,position=0,lastDraw=-1,visible=false,tickTime=0;
  function stageAt(i){if(stage===i)return;stage=i;title.textContent=stages[i][0];text.textContent=stages[i][1];index.textContent='0'+(i+1)+' / 05';}
- function staticState(){run.classList.remove('journey-ready');stageAt(4);bar.style.transform='scaleX(1)';}
- if(!ctx||reduce.matches||!('IntersectionObserver' in window)){staticState();return;}
+ function staticState(){lastDraw=-1;run.classList.remove('journey-ready','journey-short');stageAt(4);bar.style.transform='scaleX(1)';frames.forEach(function(im){im.style.opacity='0';});fallback.style.opacity='1';if(ctx)ctx.clearRect(0,0,canvas.width,canvas.height);}
+ if(reduce.matches||!('IntersectionObserver' in window)){staticState();return;}
  var frameURLs=window.__bikurimJourneyFrames||Array.from({length:5},function(_,i){return 'photos/journey/stage-'+String(i+1).padStart(2,'0')+'.webp';});
- function load(){if(started)return;started=true;Promise.all(frameURLs.map(function(url){return new Promise(function(resolve,reject){var im=new Image();im.decoding='async';im.onload=function(){resolve(im);};im.onerror=reject;im.src=url;});})).then(function(images){frames=images;loaded=true;if(reduce.matches){staticState();return;}run.classList.add('journey-ready');update(true);}).catch(staticState);}
+ function load(){if(started)return;started=true;Promise.all(frameURLs.map(function(url){return new Promise(function(resolve,reject){var im=new Image();im.className='journey-frame';im.alt='';im.setAttribute('aria-hidden','true');im.decoding='async';im.style.opacity='0';im.onload=function(){resolve(im);};im.onerror=reject;im.src=url;});})).then(function(images){frames=images;frames.forEach(function(im){visual.insertBefore(im,canvas);});loaded=true;if(reduce.matches){staticState();return;}run.classList.add('journey-ready');update(true);}).catch(staticState);}
  function clamp(v){return Math.max(0,Math.min(1,v));}function ease(v){v=clamp(v);return v*v*(3-2*v);}
  function measure(){var header=document.querySelector('.site-header');var top=(header?header.getBoundingClientRect().height:75)+12;run.style.setProperty('--journey-top',top+'px');return top;}
- function update(immediate){if(!loaded||reduce.matches)return;var desired=Math.min(1672,Math.max(640,Math.round(canvas.clientWidth*Math.min(window.devicePixelRatio||1,2))));if(window.innerWidth<=700)desired=Math.min(1000,desired);if(canvas.width!==desired){canvas.width=desired;canvas.height=Math.round(desired*941/1672);lastDraw=-1;}var top=measure(),r=run.getBoundingClientRect(),travel=run.offsetHeight-panel.offsetHeight;var sticky=window.innerHeight>610&&travel>10;target=sticky?clamp((top-r.top)/travel):clamp((window.innerHeight*.84-r.top)/(Math.max(panel.offsetHeight,200)+window.innerHeight*.12));if(immediate){position=target;draw(position);}if(!raf){tickTime=performance.now();raf=requestAnimationFrame(tick);}}
+ function update(immediate){if(!loaded||reduce.matches)return;
+  var top=measure(),vh=document.documentElement.clientHeight||window.innerHeight;
+  // Safari's dynamic toolbar and tall desktop displays can shorten the usable scroll range.
+  // Reserve the final portion for the packaged loaf, before the sticky panel releases.
+  var short=vh<top+panel.offsetHeight+24;run.classList.toggle('journey-short',short);
+  var r=run.getBoundingClientRect(),travel=run.offsetHeight-panel.offsetHeight;
+  var maxScroll=Math.max(0,document.documentElement.scrollHeight-vh),startY=window.scrollY+r.top-top;
+  var available=Math.max(0,maxScroll-startY),usable=Math.min(travel,available);
+  if(!short&&travel>10&&usable>10){var hold=Math.min(120,usable*.20);target=clamp((top-r.top)/Math.max(1,usable-hold));}
+  else{var enter=vh*.85,end=Math.min(top,enter-40);var start=window.scrollY+r.top-enter;var span=Math.max(1,Math.min(enter-end,maxScroll-start));target=clamp((window.scrollY-start)/span);}
+  if(maxScroll-window.scrollY<=3&&r.top<vh)target=1;
+  if(ctx){var desired=Math.min(1672,Math.max(640,Math.round(canvas.clientWidth*Math.min(window.devicePixelRatio||1,2))));if(window.innerWidth<=700)desired=Math.min(1000,desired);if(canvas.width!==desired){canvas.width=desired;canvas.height=Math.round(desired*941/1672);lastDraw=-1;}}
+  if(immediate||target===1){position=target;draw(position);}if(!raf&&position!==target){tickTime=performance.now();raf=requestAnimationFrame(tick);}}
  // A repeatable distribution of flour motes; the baked source image also contains real-looking flour.
  var seed=42;function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
  var dust=Array.from({length:230},function(){return {x:rand(),y:rand(),v:rand(),r:rand(),a:rand(),side:rand()>.5?1:-1};});
- function imageAt(i,alpha,p){var W=canvas.width,H=canvas.height,zoom=1+0.022*Math.sin(Math.PI*clamp(p));var w=W*zoom,h=H*zoom;ctx.globalAlpha=alpha;ctx.drawImage(frames[i],(W-w)/2,(H-h)*.78,w,h);}
  function flour(p){var t=clamp((p-.58)/.23);if(p<.58||p>.81)return;var fade=Math.sin(Math.PI*t);var W=canvas.width,H=canvas.height;ctx.save();ctx.globalCompositeOperation='screen';
   for(var i=0;i<dust.length;i++){var d=dust[i],spread=(.08+d.x*.34)*W,dx=d.side*spread*(.28+t*.72),dy=(.10+d.y*.32)*H*Math.sin(Math.PI*t*.9),x=W*.5+dx,y=H*.78-dy+(t*t)*H*.11+d.v*H*.035;ctx.globalAlpha=fade*(.10+d.a*.36);ctx.fillStyle=i%5===0?'#f2cf94':'#fff3d7';ctx.beginPath();ctx.ellipse(x,y,(.55+d.r*2.05)*W/1672,(.35+d.r*1.15)*W/1672,d.v*Math.PI,0,Math.PI*2);ctx.fill();}
   ctx.restore();
  }
- function draw(p){if(Math.abs(p-lastDraw)<.0005)return;lastDraw=p;var W=canvas.width,H=canvas.height;ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-  var bounds=[.18,.38,.57,.81],i=0;while(i<4&&p>bounds[i]+.042)i++;var mix=i<4?ease((p-(bounds[i]-.042))/.084):0;imageAt(i,1,p);if(mix>0&&i<4)imageAt(i+1,mix,p);ctx.globalAlpha=1;flour(p);stageAt(i<4&&mix>=.5?i+1:i);bar.style.transform='scaleX('+p+')';}
+ function draw(p){if(Math.abs(p-lastDraw)<.0005)return;lastDraw=p;
+  var bounds=[.18,.38,.57,.81],i=0;while(i<4&&p>bounds[i]+.042)i++;var mix=i<4?ease((p-(bounds[i]-.042))/.084):0;
+  var zoom=1+0.022*Math.sin(Math.PI*clamp(p));
+  frames.forEach(function(im,n){im.style.opacity=n===i?'1':(n===i+1?String(mix):'0');if(n===i||n===i+1)im.style.transform='scale('+zoom+')';});
+  // The real image stays visible even if a mobile browser cannot render canvas.
+  fallback.style.opacity='0';
+  if(ctx){try{ctx.clearRect(0,0,canvas.width,canvas.height);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';flour(p);}catch(e){canvas.style.visibility='hidden';}}
+  stageAt(i<4&&mix>=.5?i+1:i);bar.style.transform='scaleX('+p+')';}
  function tick(now){raf=0;if(!loaded||reduce.matches)return;var dt=Math.max(1,now-tickTime);tickTime=now;var delta=target-position;position=Math.abs(delta)<.002?target:position+delta*(1-Math.exp(-dt/95));draw(position);if(position!==target)raf=requestAnimationFrame(tick);}
  new IntersectionObserver(function(es){visible=es[0].isIntersecting;if(visible){load();update(false);}}, {rootMargin:'600px 0px'}).observe(run);
- window.addEventListener('scroll',function(){if(visible)update(false);},{passive:true});window.addEventListener('resize',function(){if(loaded)update(true);},{passive:true});
+ window.addEventListener('scroll',function(){if(visible||loaded)update(false);},{passive:true});window.addEventListener('resize',function(){if(loaded)update(true);},{passive:true});if(window.visualViewport)window.visualViewport.addEventListener('resize',function(){if(loaded)update(true);},{passive:true});
  if(reduce.addEventListener)reduce.addEventListener('change',function(){if(reduce.matches){if(raf)cancelAnimationFrame(raf);raf=0;staticState();}else{load();if(loaded){run.classList.add('journey-ready');update(true);}}});
 })();
